@@ -1,4 +1,4 @@
-local pluginversion=2
+local pluginversion=3
 
 -- notes and shieeet:
 -- make five nights at furries 
@@ -6,12 +6,100 @@ local pluginversion=2
 --[[
 TODO
 
-add greyscale to liveleak
-add universal aimbot
-add weld abuse system (may get patched by the time i do try but oh well)
+add greyscale to liveleak < DONT FEEL LIKE IT
+add universal aimbot      < UNTESTED
+add weld abuse system     < NOT STARTED
 ]]
-
 local leakifyconnection : RBXScriptSignal? = nil
+
+local function simpleAimBot()
+    local players = game:GetService("Players")
+    local userinputservice = game:GetService("UserInputService")
+    local runservice = game:GetService("RunService")
+    local mouse = players.LocalPlayer:GetMouse()
+    
+    local player = players.LocalPlayer
+    local camera = workspace.CurrentCamera
+    
+    local dynamicPing = true -- detects lagspikes
+    local ping = 61 / 2 -- dont set this if you have dynamic ping enabled
+    
+    if dynamicPing then
+    	local player = players.LocalPlayer
+    	runservice.RenderStepped:Connect(function()
+    		ping = (player:GetNetworkPing() * 500)
+    	end)
+    end
+    
+    
+    local function predictPosition(ms: number, part: BasePart): Vector3
+    	local seconds = ms / 1000
+    	return part.Position + part.AssemblyLinearVelocity * seconds
+    end
+    
+    -- Returns the character model under the cursor, or nil
+    local function getCharacterUnderCursor()
+    	local target = mouse.Target
+    	if not target then return nil end
+    
+    	local parent = target.Parent
+    	if not parent then return nil end
+    
+    	if parent:FindFirstChildOfClass("Humanoid") then
+    		return parent
+    	elseif parent.Parent and parent.Parent:FindFirstChildOfClass("Humanoid") then
+    		return parent.Parent -- hat/handle case
+    	end
+    	return nil
+    end
+    
+    local mb2held: RBXScriptConnection? = nil
+    
+    local con2=mouse.Button2Down:Connect(function()
+    	if mb2held then return end -- already holding, ignore extra downs
+    
+    	-- Find the target ONCE on press
+    	local target = getCharacterUnderCursor()
+    	if not target then return end
+    
+    	local head = target:FindFirstChild("Torso")
+    	if not head then return end
+    
+    	mb2held = runservice.RenderStepped:Connect(function()
+    		-- If they died / despawned, unlock
+    		if not head.Parent then
+    			if mb2held then
+    				mb2held:Disconnect()
+    				mb2held = nil
+    			end
+    			return
+    		end
+    
+    		camera.CFrame = CFrame.lookAt(
+    			camera.CFrame.Position,
+    			predictPosition(ping, head)
+    		)
+    	end)
+    end)
+    
+    local con1=mouse.Button2Up:Connect(function()
+    	if mb2held then
+    		mb2held:Disconnect()
+    		mb2held = nil
+    	end
+    end)
+    
+    uis.InputBegan:Connect(function(io, gp)
+    	if gp then return end
+    	if io.KeyCode == Enum.KeyCode.P then
+    		con1:Disconnect()
+    		con2:Disconnect()
+    		script:Destroy()
+    	end
+    end)
+
+    notify("Press P to disconnect")
+end
 
 local function liveleakify(args, speaker)
     local hui = gethui() -- not gonna pcall this because most normal exps have hui (hopefully)
@@ -201,7 +289,13 @@ local Plugin = {
             ["Description"] = "links the credits to contributors and how to contact them!",
             ["Aliases"] = {"tc", "t0kenc", "tcredits"},
             ["Function"] = credits
-        }
+        },
+        ["simpleaimbot"] = {
+            ["Listname"] = "simpleaimbot / saimb",
+            ["Description"] = "very simple aimbot",
+            ["Aliases"] = {"saimb"},
+            ["Function"] = simpleAimbot
+        },
     }
 }
 
