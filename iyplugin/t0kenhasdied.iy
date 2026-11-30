@@ -123,13 +123,12 @@ local function UPDATE()
                 writefile("t0kenhasdied.iy", content)
             end
             if writefilesuccess then
-                notify("Dumped plugin to disc successfully, attempting reload in a few seconds...")
-                task.wait(3)
-                execCmd("reloadplugin t0kenhasdied")
+                notify("Dumped plugin to disc successfully. You must rejoin to apply the script changes!")
                 -- the reason this may not be working is because reload just...
                 -- ...resets it from memory rather than re-reading file itself...
                 -- ...check tommorrow if this is the reason why (just incase)...
                 -- ...read the infyiff source code if you gotta
+                -- turns out this was true!!!
             else
                 notify("writefile failed :( heres what we know: " .. failreason)
                 return
