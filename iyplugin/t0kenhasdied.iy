@@ -253,7 +253,9 @@ local function downloadAsset(args, speaker)
 end
 
 local function credit()
-    -- build the ui tomorrow
+    local ScreenGui = Instance.new("ScreenGui")
+
+    -- i made about no progress 
 end
 
 local Plugin = {
