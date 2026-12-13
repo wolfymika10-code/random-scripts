@@ -179,5 +179,17 @@ loadstring:
 
 `loadstring(game:HttpGet("https://raw.githubusercontent.com/wolfymika10-code/random-scripts/refs/heads/main/main/bhopV2.luau"))()`
 
+## musicplayer.lua
+Tags : client loadstring gui
+
+a simple ripped music player made for executors, i highly reccomend editing the script yourself
+
+Keybinds *(default)*:
+- 0: Toggle music player
+
+loadstring:
+
+`loadstring(game:HttpGet("https://raw.githubusercontent.com/wolfymika10-code/random-scripts/refs/heads/main/main/musicplayer.lua"))()`
+
 ## Cool links.
 [![Roblox](icons/roblox2.svg)](https://www.roblox.com/users/10556226130/profile)
