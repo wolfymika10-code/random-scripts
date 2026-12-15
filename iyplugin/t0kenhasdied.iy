@@ -10,7 +10,6 @@ add greyscale to liveleak < DONT FEEL LIKE IT
 add universal aimbot      < UNTESTED
 add weld abuse system     < NOT STARTED
 ]]
-local leakifyconnection : RBXScriptSignal? = nil
 
 local function simpleAimBot()
     local players = game:GetService("Players")
@@ -98,49 +97,7 @@ local function simpleAimBot()
     	end
     end)
 
-    notify("Press P to disconnect")
-end
-
-local function liveleakify(args, speaker)
-    local hui = gethui() -- not gonna pcall this because most normal exps have hui (hopefully)
-
-    local function hwenTheGui()
-        local ui = Instance.new("ScreenGui")
-        ui.Name = "only sigma hackers can read this B)"
-        ui.Parent = hui
-        ui.ResetOnSpawn = false
-
-        local img = Instance.new("ImageLabel", ui)
-        img.Image = "rbxassetid://130901207917297" -- public asset, praying it wont go
-        img.Size = UDim2.new(0.25, 0, 0.35, 0) -- unchecked scales
-        img.BackgroundTransparency = 1
-
-        return ui
-    end
-
-    hwenTheGui()
-
-    local Run = game:GetService("RunService")
-
-    local Cam = game.Workspace.Camera
-    local MAGIC_FORMULA = CFrame.new(0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0, 0, 1)
-
-    leakifyconnection = Run.RenderStepped:Connect(function() -- this bug costed me so much hours, thank you luau
-        if not hui:FindFirstChild("only sigma hackers can read this B)") then
-            hwenTheGui()
-        end
-        Cam.CFrame = Cam.CFrame * MAGIC_FORMULA
-    end)
-end
-
-local function unleakify(args, speaker)
-    if leakifyconnection then
-        leakifyconnection:Disconnect()
-    end
-    if gethui():FindFirstChild("only sigma hackers can read this B)") then
-        gethui():FindFirstChild("only sigma hackers can read this B)"):Destroy()
-    end
-    workspace.CurrentCamera.CFrame = CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+    notify("Press P to disconnect this function.")
 end
 
 local function UPDATE()
@@ -169,7 +126,7 @@ local function UPDATE()
 
         -- comparsion logic
 
-        -- yes yes gpt coded dont care
+        -- yes yes this function is gpt coded dont care
         local function findLineWithPattern(text, pattern)
             -- Iterate through every line in the string (handling both LF and CRLF line endings)
             for line in text:gmatch("[^\r\n]+") do
@@ -201,7 +158,7 @@ local function UPDATE()
         end
 
         if needsupdate then
-            local writefilesuccess = pcall(function()
+            local writefilesuccess, contentamundo = pcall(function()
                 writefile(".tmp", "temp") -- fixed, writefile doesnt return anything
             end)
             if not writefilesuccess then
@@ -218,7 +175,7 @@ local function UPDATE()
                 -- ...read the infyiff source code if you gotta
                 -- turns out this was true!!!
             else
-                notify("writefile failed :( heres what we know: " .. failreason)
+                notify("writefile failed :( heres what we know: " .. contentamundo)
                 return
             end
         else
@@ -231,49 +188,45 @@ local function UPDATE()
 end
 
 local function downloadAsset(args, speaker)
-    local name = args[1]
-    local url = args[2]
+    local status, content = pcall(function()
+        local name = args[1]
+        local url = args[2]
 
-    if name and url then
-        --pass
-    else
-        notify("you need 2 arguments to use download")
-    end
+        if name and url then
+            --pass
+        else
+            notify("you need 2 arguments to use download")
+        end
 
-    local writefilesuccess = pcall(function()
-        writefile(".tmp", "temp")
+        local writefilesuccess = pcall(function()
+            writefile(".tmp", "temp")
+        end)
+
+        if not writefilesuccess then
+            notify("no writefile", "Your executor enviroment does not include the writefile function (check whatexpsare.online)")
+            return
+        else
+            writefile(name, game:HttpGet(url))
+        end
     end)
 
-    if not writefilesuccess then
-        notify("no writefile", "Your executor enviroment does not include the writefile function (check whatexpsare.online)")
-        return
-    else
-        writefile(name, game:HttpGet(url))
+    if not status then
+        notify("something went wrong, heres what we know: " .. content)
     end
 end
 
 local function credit()
-    local ScreenGui = Instance.new("ScreenGui")
+    --local ScreenGui = Instance.new("ScreenGui")
 
-    -- i made about no progress 
+    -- i made about no progress, so ill use notify temporary
+
+    notify("Main Programmer / Director: t0kenhasdied Contact through Discord with the handle: t0kenhasdied")
 end
 
 local Plugin = {
     ["PluginName"] = "t0kens' stuff",
     ["PluginDescription"] = "useless stuf why are u using this",
     ["Commands"] = {
-        ["liveleak"] = {
-            ["Listname"] = "liveleak",
-            ["Description"] = "live leak real???!",
-            ["Aliases"] = {"leakify"},
-            ["Function"] = liveleakify
-        },
-        ["unliveleak"] = {
-            ["Listname"] = "unliveleak / unleakify",
-            ["Description"] = "liveleak shutdown",
-            ["Aliases"] = {"unleakify"},
-            ["Function"] = liveleakify
-        },
         ["update"] = {
             ["Listname"] = "update",
             ["Description"] = "checks, fetches, and dumps any new updates",
@@ -290,13 +243,19 @@ local Plugin = {
             ["Listname"] = "t0kenscredits",
             ["Description"] = "links the credits to contributors and how to contact them!",
             ["Aliases"] = {"tc", "t0kenc", "tcredits"},
-            ["Function"] = credits
+            ["Function"] = credit
         },
         ["simpleaimbot"] = {
             ["Listname"] = "simpleaimbot / saimb",
             ["Description"] = "very simple aimbot",
             ["Aliases"] = {"saimb"},
-            ["Function"] = simpleAimbot
+            ["Function"] = simpleAimBot
+        },
+        ["changelogs"] = {
+            ["Listname"] = "changelogs",
+            ["Description"] = "shows changes to this plugin",
+            ["Aliases"] = {"tc", "t0kenc", "tcredits"},
+            ["Function"] = function() notify("Release 4:\n Removed liveleak function and fixed simpleaimbot & credits. added debug to downloadAsset") end -- anononmouse function
         },
     }
 }
