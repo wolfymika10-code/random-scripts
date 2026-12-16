@@ -2,14 +2,14 @@ local function notify(messsage, parent)
     local StarterGui = game:GetService("StarterGui")
     
     StarterGui:SetCore("SendNotification", {
-      Title = messsage,
-      Text = parent,
-      Duration = 5,
+        Title = messsage,
+        Text = parent,
+        Duration = 5,
     })
 end
 
 local ok = pcall(function()
-      return writefile("placeholder you can delete", "TEST")
+    return writefile("placeholder you can delete", "TEST")
 end)
 
 if not ok then
@@ -18,7 +18,7 @@ if not ok then
 end
 
 local ok, content = pcall(function()
-      return game:HttpGet("https://raw.githubusercontent.com/wolfymika10-code/random-scripts/refs/heads/main/iyplugin/t0kenhasdied.iy")
+    return game:HttpGet("https://raw.githubusercontent.com/wolfymika10-code/random-scripts/refs/heads/main/iyplugin/t0kenhasdied.iy")
 end)
 
 if not ok then
@@ -27,7 +27,7 @@ if not ok then
 end
 
 local ok, reason = pcall(function()
-      return writefile("t0kenhasdied.iy", content)
+    return writefile("t0kenhasdied.iy", content)
 end)
 
 if not ok then
