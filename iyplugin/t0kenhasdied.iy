@@ -11,6 +11,68 @@ add universal aimbot      < UNTESTED
 add weld abuse system     < NOT STARTED
 ]]
 
+local function toBool(asset)
+    if asset == 0 or asset == "false" or asset == nil then
+        return false
+    else
+        return true
+    end
+end
+
+impulseFlyActive = false
+
+local function impulseFly(args, speaker)
+    local superSafeMode = toBool(args[1])
+
+    local userinputservice = game:GetService()
+
+    if workspace.AuthorityMode == Enum.AuthorityMode.Server then
+        notify("Server authority is enabled, will not work in this game.")
+        return
+    end
+
+
+    local Character = game:GetService("Players").LocalPlayer.character
+    if not Character then
+        notify("Character does not exist. Try refreshing/respawning your character.")
+        return
+    end
+
+    local RootPart = character:FindFirstChild("HumanoidRootPart")
+    if not RootPart then
+        notify("HumanoidRootPart is non-existant, try refreshing/respawning your character.")
+        return
+    end
+
+    local Humanoid = character:FindFirstChild("Humanoid")
+    if not Humanoid then
+        notify("Humanoid is non-existant, try refreshing/respawning your character.")
+        return
+    end
+
+    if not superSafeMode then
+        Humanoid:SetState(Enum.HumanoidStateType.Physics, true)
+        workspace.Gravity = 0
+    end
+
+    local targetposition = rootpart.Position
+
+    while impulseFly do
+        local direction = CFrame.lookAt(RootPart.Position, targetposition)
+        local distance = (targetposition - RootPart.Position).Magnitude
+
+        if distance > 0 then
+            distance * -1 -- negative numbers will make the character go away from the goal
+        end
+
+        -- finish this!
+
+        -- use ApplyImpulse and Camera direction to "glide" the player towards the target
+        -- use :KeyDown() and move the root part the target relitive to the camrea
+
+    end
+end
+
 local function simpleAimBot()
     local players = game:GetService("Players")
     local userinputservice = game:GetService("UserInputService")
@@ -106,7 +168,7 @@ local function UPDATE()
     local reason = nil
 
     local ok, content = pcall(function()
-         return game:HttpGet("https://raw.githubusercontent.com/wolfymika10-code/random-scripts/refs/heads/main/iyplugin/t0kenhasdied.iy")
+        return game:HttpGet("https://raw.githubusercontent.com/wolfymika10-code/random-scripts/refs/heads/main/iyplugin/t0kenhasdied.iy")
     end)
 
     if ok then
@@ -257,7 +319,12 @@ local Plugin = {
             ["Aliases"] = {"tc", "t0kenc", "tcredits"},
             ["Function"] = function() notify("Release 4:\n Removed liveleak function and fixed simpleaimbot & credits. added debug to downloadAsset") end -- anononmouse function
         },
+        ["impulsefly"] = {
+            ["Listname"] = "impulsefly / ifly",
+            ["Description"] = "less detectable fly system, but its untested / unstable",
+            ["Aliases"] = {"ifly"},
+            ["Function"] = impulseFly
+        },
     }
 }
 
-return Plugin
