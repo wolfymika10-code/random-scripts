@@ -19,7 +19,7 @@ local function toBool(asset)
     end
 end
 
-impulseFlyActive = false
+impulseFlyActive = true
 
 local function impulseFly(args, speaker)
     local superSafeMode = toBool(args[1])
@@ -54,9 +54,9 @@ local function impulseFly(args, speaker)
         workspace.Gravity = 0
     end
 
-    local targetposition = rootpart.Position
+    local targetposition = RootPart.Position
 
-    while impulseFly do
+    while impulseFlyActive do
         local direction = CFrame.lookAt(RootPart.Position, targetposition)
         local distance = (targetposition - RootPart.Position).Magnitude
 
@@ -86,9 +86,13 @@ local function simpleAimBot()
     
     if dynamicPing then
     	local player = players.LocalPlayer
-    	runservice.RenderStepped:Connect(function()
-    		ping = (player:GetNetworkPing() * 500)
-    	end)
+    	local pingConnection
+
+        if dynamicPing then
+            pingConnection = runservice.RenderStepped:Connect(function()
+                ping = player:GetNetworkPing() * 500
+            end)
+        end
     end
     
     
@@ -149,7 +153,7 @@ local function simpleAimBot()
     	end
     end)
     
-    uis.InputBegan:Connect(function(io, gp)
+    userinputservice.InputBegan:Connect(function(io, gp)
     	if gp then return end
     	if io.KeyCode == Enum.KeyCode.P then
     		con1:Disconnect()
@@ -257,6 +261,7 @@ local function downloadAsset(args, speaker)
             --pass
         else
             notify("you need 2 arguments to use download")
+            return
         end
 
         local writefilesuccess = pcall(function()
