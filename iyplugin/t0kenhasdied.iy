@@ -24,15 +24,14 @@ impulseFlyActive = false
 local function impulseFly(args, speaker)
     local superSafeMode = toBool(args[1])
 
-    local userinputservice = game:GetService()
+    local userinputservice = game:GetService("UserInputService")
 
     if workspace.AuthorityMode == Enum.AuthorityMode.Server then
         notify("Server authority is enabled, will not work in this game.")
         return
     end
 
-
-    local Character = game:GetService("Players").LocalPlayer.character
+    local Character = game:GetService("Players").LocalPlayer.Character
     if not Character then
         notify("Character does not exist. Try refreshing/respawning your character.")
         return
@@ -328,3 +327,4 @@ local Plugin = {
     }
 }
 
+return Plugin
